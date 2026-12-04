@@ -66,7 +66,7 @@ export function TrainingScreen() {
                 <span style={{ flex: 1 }}>
                   {tr(tp.title)}
                   <br />
-                  <span className="muted small">{n ? `${n} ${t('question').toLowerCase()}` : t('noQuestions')}</span>
+                  <span className="muted small">{n ? `${n} ${n % 10 === 1 && n % 100 !== 11 ? 'вопрос' : [2, 3, 4].includes(n % 10) && ![12, 13, 14].includes(n % 100) ? 'вопроса' : 'вопросов'}` : t('noQuestions')}</span>
                 </span>
               </button>
             );
