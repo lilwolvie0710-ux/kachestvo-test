@@ -39,20 +39,17 @@ describe('банк вопросов', () => {
   it('структура корректна', () => {
     expect(validateBank(bank)).toEqual([]);
   });
-  it('темы 1–14: ≥ 35 вопросов и ≥ 7 типов; тема 15: 10 обзорных; все 9 типов в банке', () => {
-    for (let t = 1; t <= 14; t++) {
-      const qs = bank.filter((q) => q.topic === t);
-      expect(qs.length, 'тема ' + t).toBeGreaterThanOrEqual(35);
-      expect(new Set(qs.map((q) => q.type)).size, 'тема ' + t).toBeGreaterThanOrEqual(7);
-    }
-    expect(bank.filter((q) => q.topic === 15).length).toBe(10);
-    expect(new Set(bank.map((q) => q.type)).size).toBe(9);
-  });
-  it('все вопросы — черновики с объяснением', () => {
+  it('500 вопросов кафедры (ТЁСО): все 15 тем заполнены, одиночный выбор из 4 вариантов', () => {
+    expect(bank.length).toBe(500);
+    for (let t = 1; t <= 15; t++) expect(bank.filter((q) => q.topic === t).length, 'тема ' + t).toBeGreaterThanOrEqual(30);
     for (const q of bank) {
-      expect(q.status, q.id).toBe('draft');
-      expect(q.explanation?.ru.length ?? 0, q.id).toBeGreaterThan(3);
+      expect(q.type, q.id).toBe('single');
+      if (q.type === 'single') expect(q.options.length, q.id).toBe(4);
     }
+    expect(new Set(bank.map((q) => q.id)).size).toBe(500);
+  });
+  it('все вопросы — черновики', () => {
+    for (const q of bank) expect(q.status, q.id).toBe('draft');
   });
   it('картинки существуют в реестре', () => {
     for (const q of bank) if (q.image) expect(images.has(q.image), q.id).toBe(true);
