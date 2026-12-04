@@ -6,6 +6,7 @@ import { setUiSettings, useUiSettings } from '../settings';
 import { activeTopics, questionsForTraining } from '../content/bank';
 import { QuestionView } from '../components/QuestionView';
 import { TheoryContent, TheoryTopicList } from '../components/Theory';
+import { CountSelect, TopicPicker, pickTraining } from '../components/TopicPicker';
 import { gradeAnswer, isAnswered } from '../core/grading';
 import { toGrade, DEFAULT_SCORING } from '../core/scoring';
 import { makeDisplayOrder } from '../core/session';
@@ -49,7 +50,7 @@ function Main() {
   const ui = useUiSettings();
   const topics = useMemo(() => activeTopics(), []);
   const [mode, setMode] = useState<Mode>('home');
-  const [topic, setTopic] = useState<number | null>(null);
+  const [trainTopics, setTrainTopics] = useState<number[]>([]);
   const [count, setCount] = useState(10);
   const [testTopics, setTestTopics] = useState<number[]>(topics.map((x) => x.id));
   const [items, setItems] = useState<Item[]>([]);
@@ -171,7 +172,7 @@ function Main() {
           <button
             className="btn primary"
             onClick={() => {
-              setTopic(thTopic);
+              setTrainTopics([thTopic]);
               setMode('train-setup');
               window.scrollTo(0, 0);
             }}
@@ -185,43 +186,20 @@ function Main() {
 
   // ---------- тренировка: выбор темы ----------
   if (mode === 'train-setup') {
-    const avail = topic ? questionsForTraining([topic]) : [];
+    const avail = questionsForTraining(trainTopics);
     return (
       <>
         {header(t('training'), 'home')}
         <main className="content">
-          <h2>{t('chooseTopic')}</h2>
-          <div className="stack">
-            {topics.map((tp) => (
-              <button key={tp.id} className={'opt' + (topic === tp.id ? ' selected' : '')} onClick={() => setTopic(tp.id)}>
-                <span className="mark">{tp.id}</span>
-                <span style={{ flex: 1 }}>
-                  {tr(tp.title)}
-                  <br />
-                  <span className="muted small">{questionsForTraining([tp.id]).length}</span>
-                </span>
-              </button>
-            ))}
-          </div>
-          {topic && (
-            <label className="field">
-              {t('questionsCount')}
-              <select className="input" value={count} onChange={(e) => setCount(Number(e.target.value))}>
-                {[5, 10, 20, avail.length].filter((v, i, a) => v <= avail.length && a.indexOf(v) === i).map((v) => (
-                  <option key={v} value={v}>
-                    {v}
-                  </option>
-                ))}
-              </select>
-            </label>
-          )}
+          <TopicPicker topics={topics} value={trainTopics} onChange={setTrainTopics} />
+          {avail.length > 0 && <CountSelect available={avail.length} value={count} onChange={setCount} />}
         </main>
         <footer className="bottombar">
           <button
             className="btn primary"
-            disabled={!topic}
+            disabled={avail.length === 0}
             onClick={() => {
-              setItems(makeItems(shuffled(avail).slice(0, count)));
+              setItems(makeItems(pickTraining(trainTopics, count)));
               setIdx(0);
               setMode('train');
             }}

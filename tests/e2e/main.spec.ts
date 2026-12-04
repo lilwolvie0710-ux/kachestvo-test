@@ -197,7 +197,11 @@ test('тренировка: ответ и объяснение', async ({ page }
   await page.goto('./#/training');
   await page.reload();
   await page.locator('.opt').first().click();
+  await page.locator('.opt').last().click();
+  await expect(page.locator('.opt.selected')).toHaveCount(2);
+  await page.locator('label.field', { hasText: 'Число вопросов' }).locator('select').selectOption('20');
   await page.getByRole('button', { name: 'Начать' }).click();
+  await expect(page.getByText('Тренировка · 1/20')).toBeVisible();
   await answerCurrent(page);
   await page.getByRole('button', { name: 'Проверить' }).click();
   await expect(page.locator('.feedback')).toBeVisible();

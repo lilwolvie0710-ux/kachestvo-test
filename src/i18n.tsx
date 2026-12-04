@@ -41,7 +41,7 @@ const DICT = {
     ru: 'Данные хранятся только на этом устройстве и попадают в результат.',
   },
   fillProfile: { uz: 'Avval profilni to‘ldiring', ru: 'Сначала заполните профиль' },
-  chooseTopic: { uz: 'Mavzuni tanlang', ru: 'Выберите тему' },
+  chooseTopic: { uz: 'Mavzularni tanlang', ru: 'Выберите темы' },
   allTopics: { uz: 'Barcha mavzular', ru: 'Все темы' },
   questionsCount: { uz: 'Savollar soni', ru: 'Число вопросов' },
   noQuestions: { uz: 'Bu mavzu bo‘yicha savollar hali yo‘q', ru: 'По этой теме вопросов пока нет' },

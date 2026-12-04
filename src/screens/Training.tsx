@@ -6,7 +6,7 @@ import { Screen } from '../components/Layout';
 import { QuestionView } from '../components/QuestionView';
 import { gradeAnswer, isAnswered } from '../core/grading';
 import { makeDisplayOrder } from '../core/session';
-import { shuffled } from '../core/random';
+import { CountSelect, TopicPicker, pickTraining } from '../components/TopicPicker';
 import { db } from '../db';
 import type { Answer, Question } from '../types';
 
@@ -19,9 +19,9 @@ interface Item {
 
 export function TrainingScreen() {
   const { t, tr } = useI18n();
-  const [topic, setTopic] = useState<number | null>(() => {
+  const [topics, setTopics] = useState<number[]>(() => {
     const m = /[?&]topic=(\d+)/.exec(window.location.hash);
-    return m ? Number(m[1]) : null;
+    return m ? [Number(m[1])] : [];
   });
   const [count, setCount] = useState(10);
   const [items, setItems] = useState<Item[] | null>(null);
@@ -29,10 +29,10 @@ export function TrainingScreen() {
   const [startedAt, setStartedAt] = useState(0);
   const [done, setDone] = useState(false);
 
-  const available = useMemo(() => (topic ? questionsForTraining([topic]) : []), [topic]);
+  const available = useMemo(() => questionsForTraining(topics), [topics]);
 
   const start = () => {
-    const pick = shuffled(available).slice(0, count);
+    const pick = pickTraining(topics, count);
     setItems(pick.map((q) => ({ q, order: makeDisplayOrder(q), answer: null, score: null })));
     setIdx(0);
     setDone(false);
@@ -45,45 +45,13 @@ export function TrainingScreen() {
       <Screen
         title={t('training')}
         bottom={
-          <button className="btn primary" disabled={!topic || available.length === 0} onClick={start}>
+          <button className="btn primary" disabled={available.length === 0} onClick={start}>
             {t('start')}
           </button>
         }
       >
-        <h2>{t('chooseTopic')}</h2>
-        <div className="stack">
-          {activeTopics().map((tp) => {
-            const n = questionsForTraining([tp.id]).length;
-            return (
-              <button
-                key={tp.id}
-                className={'opt' + (topic === tp.id ? ' selected' : '')}
-                onClick={() => setTopic(tp.id)}
-                disabled={n === 0}
-                style={n === 0 ? { opacity: 0.5 } : undefined}
-              >
-                <span className="mark">{tp.id}</span>
-                <span style={{ flex: 1 }}>
-                  {tr(tp.title)}
-                  <br />
-                  <span className="muted small">{n ? `${n} ${n % 10 === 1 && n % 100 !== 11 ? 'вопрос' : [2, 3, 4].includes(n % 10) && ![12, 13, 14].includes(n % 100) ? 'вопроса' : 'вопросов'}` : t('noQuestions')}</span>
-                </span>
-              </button>
-            );
-          })}
-        </div>
-        {topic && available.length > 0 && (
-          <label className="field">
-            {t('questionsCount')}
-            <select className="input" value={count} onChange={(e) => setCount(Number(e.target.value))}>
-              {[5, 10, 20, 30, available.length].filter((v, i, a) => v <= available.length && a.indexOf(v) === i).map((v) => (
-                <option key={v} value={v}>
-                  {v}
-                </option>
-              ))}
-            </select>
-          </label>
-        )}
+        <TopicPicker topics={activeTopics()} value={topics} onChange={setTopics} />
+        {available.length > 0 && <CountSelect available={available.length} value={count} onChange={setCount} />}
       </Screen>
     );
   }
