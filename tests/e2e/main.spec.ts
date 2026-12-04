@@ -112,6 +112,7 @@ test('полный сценарий экзамена офлайн', async ({ bro
   await sp.getByText('Сначала заполните профиль').click();
   await sp.locator('label.field', { hasText: 'ФИО' }).locator('input').fill('Aliyev Vali');
   await sp.locator('label.field', { hasText: 'Группа' }).locator('input').fill('101');
+  await sp.locator('label.field', { hasText: 'Специальность' }).locator('select').selectOption('Кардиология');
   await sp.getByRole('button', { name: 'Сохранить' }).click();
 
   await sp.locator('.tile.accent').click();
